@@ -1,0 +1,13 @@
+numpy
+pandas
+scikit-learn
+imbalanced-learn
+scipy
+matplotlib
+pillow
+opencv-python-headless
+scikit-image
+captcha
+joblib
+streamlit
+requests

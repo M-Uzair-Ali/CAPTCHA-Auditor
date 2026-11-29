@@ -1,0 +1,37 @@
+{
+  "features": [
+    "UNASSIGNED",
+    "SF_REFERRER",
+    "DATA",
+    "mean_response_bytes",
+    "HTML_TO_IMAGE",
+    "AVERAGE_TIME",
+    "MAX_BARRAGE",
+    "TOTAL_HTML",
+    "STD_DEPTH",
+    "PPI",
+    "TOTAL_DURATION"
+  ],
+  "strategy": {
+    "Logistic Regression": "none",
+    "Random Forest": "none",
+    "SVM": "none",
+    "k-NN": "none"
+  },
+  "params": {
+    "Logistic Regression": {
+      "clf__C": 0.1
+    },
+    "SVM": {
+      "clf__C": 10,
+      "clf__gamma": "scale"
+    },
+    "k-NN": {
+      "clf__n_neighbors": 15
+    },
+    "Random Forest": {
+      "clf__max_depth": 20,
+      "clf__min_samples_leaf": 1
+    }
+  }
+}

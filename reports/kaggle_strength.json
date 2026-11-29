@@ -1,0 +1,7 @@
+{
+  "best_solver": "k-NN",
+  "test_string_acc": 0.258,
+  "strength": 74.2,
+  "ci_low": 71.92591902005762,
+  "ci_high": 76.35044200094353
+}

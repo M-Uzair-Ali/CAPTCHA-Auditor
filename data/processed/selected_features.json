@@ -1,0 +1,126 @@
+{
+  "final_features": [
+    "UNASSIGNED",
+    "SF_REFERRER",
+    "DATA",
+    "mean_response_bytes",
+    "HTML_TO_IMAGE",
+    "AVERAGE_TIME",
+    "MAX_BARRAGE",
+    "TOTAL_HTML",
+    "STD_DEPTH",
+    "PPI",
+    "TOTAL_DURATION"
+  ],
+  "selected": [
+    "UNASSIGNED",
+    "SF_REFERRER",
+    "DATA",
+    "mean_response_bytes",
+    "HTML_TO_IMAGE",
+    "AVERAGE_TIME",
+    "MAX_BARRAGE",
+    "TOTAL_HTML",
+    "STD_DEPTH",
+    "PPI",
+    "TOTAL_DURATION"
+  ],
+  "retained_by_both": [
+    "AVERAGE_TIME",
+    "DATA",
+    "HTML_TO_IMAGE",
+    "MAX_BARRAGE",
+    "PPI",
+    "SF_REFERRER",
+    "STD_DEPTH",
+    "TOTAL_DURATION",
+    "TOTAL_HTML",
+    "UNASSIGNED",
+    "mean_response_bytes"
+  ],
+  "nonredundant": [
+    "UNASSIGNED",
+    "SF_REFERRER",
+    "DATA",
+    "mean_response_bytes",
+    "TOTAL_HTML",
+    "IMAGES",
+    "AVERAGE_TIME",
+    "requests_per_minute",
+    "SF_FILETYPE",
+    "STANDARD_DEVIATION",
+    "HTML_TO_IMAGE",
+    "TOTAL_DURATION",
+    "PPI",
+    "STD_DEPTH",
+    "MAX_BARRAGE",
+    "CONSECUTIVE",
+    "DEPTH",
+    "HTML_TO_CSS",
+    "HTML_TO_JS",
+    "REPEATED_REQUESTS",
+    "SF_FILETYPE_missing",
+    "PENALTY",
+    "GET_METHOD",
+    "NIGHT",
+    "HTTP_RESPONSE_4XX",
+    "HTTP_RESPONSE_2XX",
+    "HTTP_RESPONSE_3XX",
+    "HEAD_METHOD",
+    "HTTP_RESPONSE_5XX",
+    "OTHER_METHOD"
+  ],
+  "dropped_redundant": {
+    "NUMBER_OF_REQUESTS": "DATA",
+    "WIDTH": "DATA",
+    "STANDARD_DEVIATION_missing": "SF_FILETYPE_missing",
+    "SF_REFERRER_missing": "SF_FILETYPE_missing",
+    "POST_METHOD": "GET_METHOD"
+  },
+  "rfe_overlap": 0.9090909090909091,
+  "decision": "selected set (11 features) kept: validation F1 within 1% of all behavioural features",
+  "study": [
+    {
+      "feature_set": "all behavioural",
+      "n_features": 35,
+      "model": "Random Forest",
+      "val_f1": 0.937,
+      "val_pr_auc": 0.9865
+    },
+    {
+      "feature_set": "all behavioural",
+      "n_features": 35,
+      "model": "Logistic Regression",
+      "val_f1": 0.8769,
+      "val_pr_auc": 0.9494
+    },
+    {
+      "feature_set": "selected",
+      "n_features": 11,
+      "model": "Random Forest",
+      "val_f1": 0.9381,
+      "val_pr_auc": 0.9844
+    },
+    {
+      "feature_set": "selected",
+      "n_features": 11,
+      "model": "Logistic Regression",
+      "val_f1": 0.8573,
+      "val_pr_auc": 0.9235
+    },
+    {
+      "feature_set": "behavioural + semantic",
+      "n_features": 43,
+      "model": "Random Forest",
+      "val_f1": 0.9431,
+      "val_pr_auc": 0.9873
+    },
+    {
+      "feature_set": "behavioural + semantic",
+      "n_features": 43,
+      "model": "Logistic Regression",
+      "val_f1": 0.8779,
+      "val_pr_auc": 0.9523
+    }
+  ]
+}

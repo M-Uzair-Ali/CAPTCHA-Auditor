@@ -1,0 +1,10 @@
+model,mode,split,string_acc,n_correct,n_images,char_acc,known_char_share
+SVM,zero-shot (generated-trained),test,0.0,0,1500,0.18055555555555555,1.0
+SVM,retrained on Kaggle,val,0.05642633228840126,72,1276,0.48197492163009403,1.0
+SVM,retrained on Kaggle,test,0.054,81,1500,0.4912222222222222,1.0
+k-NN,zero-shot (generated-trained),test,0.0,0,1500,0.15644444444444444,1.0
+k-NN,retrained on Kaggle,val,0.22021943573667713,281,1276,0.5144984326018809,1.0
+k-NN,retrained on Kaggle,test,0.258,387,1500,0.548,1.0
+Random Forest,zero-shot (generated-trained),test,0.0013333333333333333,2,1500,0.17622222222222222,1.0
+Random Forest,retrained on Kaggle,val,0.22021943573667713,281,1276,0.5286050156739812,1.0
+Random Forest,retrained on Kaggle,test,0.262,393,1500,0.5561111111111111,1.0
