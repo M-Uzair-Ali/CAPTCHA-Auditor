@@ -182,7 +182,7 @@ def page_bot():
         if df is None:
             st.error("Demo data not found (data/raw/simple_features.csv).")
         else:
-            st.info("Using 500 demo sessions from the Zenodo dataset.")
+            st.info("Using 500 random sessions from the held-out test split of the Zenodo dataset.")
     c1, c2 = st.columns(2)
     model = c1.selectbox("Model", list(core.BOT_FILES), help="Random Forest was the best model in testing.")
     thr = c2.slider("Flag sessions with bot probability at least", 0.05, 0.95, 0.50, 0.05)
@@ -203,14 +203,15 @@ def page_bot():
         out, thr = v["out"], v["thr"]
         m1, m2, m3 = st.columns(3)
         m1.metric("Sessions analysed", f"{len(out):,}")
-        m2.metric("Flagged as bots", f"{int(out.flagged.sum()):,}", f"{out.flagged.mean():.1%} of sessions")
+        m2.metric("Flagged as bots", f"{int(out.flagged.sum()):,}  ({out.flagged.mean():.1%})")
         m3.metric("Mean bot probability", f"{out.bot_probability.mean():.3f}")
-        fig, ax = plt.subplots(figsize=(6, 2.8))
+        fig, ax = plt.subplots(figsize=(9, 3.4))
         ax.hist(out.bot_probability, bins=20, color="#4c78a8")
         ax.axvline(thr, color="#e45756", ls="--", label=f"threshold {thr:.2f}")
         ax.set(xlabel="Bot probability", ylabel="Sessions", title="Bot-probability distribution")
         ax.legend()
-        st.pyplot(fig)
+        chart_col, _ = st.columns([3, 1])
+        chart_col.pyplot(fig)
         plt.close(fig)
         if "actual_bot" in out:
             y, pr = out.actual_bot.astype(int), out.flagged.astype(int)
@@ -250,7 +251,7 @@ def page_dashboard():
                 "Run the CAPTCHA Auditor and the Bot Detector to use your own results.")
     risk, band = core.combined_risk(prob, strength)
     r1, r2 = st.columns(2)
-    r1.metric("Combined risk", f"{risk:.3f}", band, delta_color="off")
+    r1.metric(f"Combined risk ({band})", f"{risk:.3f}")
     r2.progress(min(risk / 0.5, 1.0), text=f"{band} risk (scale 0 to 0.5)")
 
     left, right = st.columns(2)

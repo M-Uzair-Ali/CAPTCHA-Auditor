@@ -214,10 +214,17 @@ def predict_sessions(df: pd.DataFrame, model_name: str):
 
 
 def demo_sessions(n=500, seed=C.SEED):
+    """Random sample of Zenodo sessions for the demo. Only sessions from the held-out TEST split
+    are used (when the split file exists), so accuracy shown in the app is not inflated by
+    sessions the models were trained on."""
     p = C.DATA_DIR / "raw" / "simple_features.csv"
     if not p.exists():
         return None
     d = pd.read_csv(p)
+    split_file = C.DATA_DIR / "processed" / "bot_sessions_clean.csv"
+    if split_file.exists():
+        s = pd.read_csv(split_file, usecols=["ID", "split"])
+        d = d[d.ID.isin(s.loc[s.split == "test", "ID"])]
     return d.sample(min(n, len(d)), random_state=seed).reset_index(drop=True)
 
 
