@@ -24,40 +24,56 @@ from src import app_core as core
 from src import auth_db as db
 from src import config as C
 from src import radar
+from src import ui
 from src.generator import make_captcha
 
 st.set_page_config(page_title="CAPTCHA Auditor", page_icon="🛡️", layout="wide")
+ui.inject_css()
 db.init_db()
 
 
 # ============================================================ authentication
 def auth_screen():
-    st.title("🛡️ CAPTCHA Strength Auditor & Bot Detector")
-    st.caption("A defensive decision-support tool for website owners. "
-               "Only CAPTCHAs generated here or uploaded by you are ever attacked.")
-    t_login, t_reg = st.tabs(["Log in", "Register"])
-    with t_login:
-        with st.form("login_form"):
-            u = st.text_input("Username")
-            p = st.text_input("Password", type="password")
-            if st.form_submit_button("Log in", type="primary"):
-                uid = db.verify_user(u, p)
-                if uid is None:
-                    st.error("Invalid username or password.")
-                else:
-                    st.session_state.update(user_id=uid, username=u.strip())
-                    st.rerun()
-    with t_reg:
-        with st.form("register_form"):
-            u = st.text_input("Choose a username")
-            p1 = st.text_input("Choose a password (min 8 characters)", type="password")
-            p2 = st.text_input("Repeat password", type="password")
-            if st.form_submit_button("Create account"):
-                if p1 != p2:
-                    st.error("Passwords do not match.")
-                else:
-                    ok, msg = db.create_user(u, p1)
-                    (st.success if ok else st.error)(msg)
+    left, right = st.columns([1.15, 1], gap="large")
+    with left:
+        ui.html("""<div style="padding-top:28px">
+        <div class="cx-hero" style="padding:34px 36px"><div class="chip"><i></i>Defensive security suite</div>
+        <h1 class="cx-grad" style="font-size:2.7rem">CAPTCHA Strength Auditor<br>&amp; Bot Detector</h1>
+        <p>Attack your own CAPTCHAs with classical ML, score how long they hold, and spot automated sessions before they hurt you.</p>
+        <div class="cx-glyphs"><i style="--r:-6deg">7</i><i style="--r:5deg;animation-delay:.3s">G</i><i style="--r:-4deg;animation-delay:.6s">C</i><i style="--r:7deg;animation-delay:.9s">P</i><i style="--r:-5deg;animation-delay:1.2s">H</i></div></div>
+        <div class="cx-feat"><div class="ic">🔍</div><div><b>Measured strength score</b><span>SVM, k-NN and Random Forest solvers try to break each design.</span></div></div>
+        <div class="cx-feat"><div class="ic">🤖</div><div><b>Session-level bot detection</b><span>Upload session features and get a bot probability per visitor.</span></div></div>
+        <div class="cx-feat"><div class="ic">📈</div><div><b>Combined risk dashboard</b><span>Weak CAPTCHA plus heavy bot traffic equals high risk. See it at a glance.</span></div></div>
+        </div>""")
+    with right:
+        st.write("")
+        st.write("")
+        with st.container(border=True):
+            st.markdown("### Welcome back")
+            st.caption("Only CAPTCHAs generated here or uploaded by you are ever attacked.")
+            t_login, t_reg = st.tabs(["Log in", "Register"])
+            with t_login:
+                with st.form("login_form", border=False):
+                    u = st.text_input("Username")
+                    p = st.text_input("Password", type="password")
+                    if st.form_submit_button("Log in", type="primary", width="stretch"):
+                        uid = db.verify_user(u, p)
+                        if uid is None:
+                            st.error("Invalid username or password.")
+                        else:
+                            st.session_state.update(user_id=uid, username=u.strip())
+                            st.rerun()
+            with t_reg:
+                with st.form("register_form", border=False):
+                    u = st.text_input("Choose a username")
+                    p1 = st.text_input("Choose a password (min 8 characters)", type="password")
+                    p2 = st.text_input("Repeat password", type="password")
+                    if st.form_submit_button("Create account", type="primary", width="stretch"):
+                        if p1 != p2:
+                            st.error("Passwords do not match.")
+                        else:
+                            ok, msg = db.create_user(u, p1)
+                            (st.success if ok else st.error)(msg)
 
 
 # ============================================================ CAPTCHA auditor
@@ -71,16 +87,22 @@ def show_grid(grays, texts, preds, n=8):
 
 def render_audit(v):
     res = v["res"]
-    c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Strength score", f"{v['strength']:.1f} / 100",
-              help="100 x (1 - full-string accuracy of the best of three solvers)")
-    c2.metric("Best solver", res["best_solver"])
-    c3.metric("Full-CAPTCHA solve rate", f"{res['string_acc']:.1%}")
-    c4.metric("Per-character accuracy", f"{res['char_acc']:.1%}")
-    st.caption(f"Measured on {len(res['descriptors'])} CAPTCHAs; 95% interval for the strength score: "
-               f"{v['ci_low']:.1f} to {v['ci_high']:.1f}. The best of three solvers is picked on the same "
-               "sample, which slightly favours the attacker.")
-    st.dataframe(res["table"].round(3), hide_index=True, width="stretch")
+    ui.section("Audit results")
+    g, k = st.columns([1, 2.3], gap="large")
+    with g:
+        ui.html(f'<div class="cx-card" style="display:grid;place-items:center">{ui.strength_gauge(v["strength"])}</div>')
+    with k:
+        k1, k2 = st.columns(2)
+        ui.kpi_row([k1, k2], [
+            ("Best solver", res["best_solver"], "Strongest of the three attackers"),
+            ("Full-CAPTCHA solve rate", f"{res['string_acc']:.1%}", "Whole string correct", res["string_acc"])])
+        st.write("")
+        k3, k4 = st.columns(2)
+        ui.kpi_row([k3, k4], [
+            ("Per-character accuracy", f"{res['char_acc']:.1%}", "Single characters correct", res["char_acc"]),
+            ("95% interval", f"{v['ci_low']:.1f} to {v['ci_high']:.1f}", f"Across {len(res['descriptors'])} CAPTCHAs")])
+    st.caption("Strength score = 100 x (1 - full-string accuracy of the best of three solvers). The best solver is "
+               "picked on the same sample, which slightly favours the attacker.")
     bench = core.benchmark()
     if v.get("level") and bench is not None and (bench.level == v["level"]).any():
         b = bench[bench.level == v["level"]].iloc[0]
@@ -90,8 +112,11 @@ def render_audit(v):
                    "set they solved almost nothing until retrained (0% vs about 26% after retraining), so a "
                    "high strength for an uploaded design may reflect a style mismatch and not true strength. "
                    "Treat uploaded-image scores as optimistic for the defender.")
+    ui.section("Solver comparison")
+    st.dataframe(res["table"].round(3), hide_index=True, width="stretch")
+    ui.section("Attacked samples")
     show_grid(v["grays"], v.get("texts"), res["predictions"])
-    st.subheader("Recommendations")
+    ui.section("Recommendations")
     show_recs(core.recommend(v["strength"], factors=v.get("factors"),
                              descriptors=v.get("desc_df")))
 
@@ -103,7 +128,7 @@ def audit_generated():
     n = st.slider("Number of CAPTCHAs to attack", 20, 300, 100, step=20)
     seed = st.number_input("Random seed", 0, 1_000_000, 42)
     if st.button("Run audit", type="primary"):
-        with st.spinner("Generating CAPTCHAs and running the three solvers..."):
+        with ui.loader("Auditing your CAPTCHA", ["Generating CAPTCHAs", "Segmenting characters", "Extracting character features", "Running SVM, k-NN and Random Forest", "Scoring strength"]):
             rng = random.Random(int(seed))
             samples = [make_captcha(level, rng=rng) for _ in range(n)]
             texts = [t for t, _ in samples]
@@ -138,7 +163,7 @@ def audit_uploaded():
         if not grays:
             st.error("No usable images.")
             return
-        with st.spinner("Running the three solvers..."):
+        with ui.loader("Attacking your CAPTCHAs", ["Preprocessing images", "Segmenting characters", "Running SVM, k-NN and Random Forest", "Scoring strength"]):
             res = core.audit_images(grays, [len(t) for t in texts], texts)
         desc = res["descriptors"]
         means = desc[["natural_segmentation", "overlap_ratio", "noise_pixel_ratio"]].astype(float).mean().to_dict()
@@ -151,11 +176,12 @@ def audit_uploaded():
 
 
 def page_auditor():
-    st.header("CAPTCHA Auditor")
-    st.write("Measure how easily classical machine-learning solvers (SVM, k-NN, Random Forest) break a "
-             "CAPTCHA design. Solvers are told the CAPTCHA length, a deliberately conservative assumption.")
-    mode = st.radio("Source", ["Generate samples", "Upload images"], horizontal=True)
-    (audit_generated if mode == "Generate samples" else audit_uploaded)()
+    ui.hero("CAPTCHA Auditor", "Measure how easily classical machine-learning solvers (SVM, k-NN, Random Forest) "
+            "break a CAPTCHA design. Solvers are told the CAPTCHA length, a deliberately conservative assumption.",
+            chip="Pipeline A")
+    with st.container(border=True):
+        mode = st.radio("Source", ["Generate samples", "Upload images"], horizontal=True)
+        (audit_generated if mode == "Generate samples" else audit_uploaded)()
     if "audit_view" in st.session_state:
         st.divider()
         render_audit(st.session_state["audit_view"])
@@ -163,7 +189,8 @@ def page_auditor():
 
 # ============================================================ bot detector
 def page_bot():
-    st.header("Bot Detector")
+    ui.hero("Bot Detector", "Score visitor sessions for automated behaviour with models trained on real web-robot data.",
+            chip="Pipeline B")
     st.write("Upload a CSV of **session-level features** (one row per visitor session, in the format of the "
              "Zenodo web-robot dataset). The app returns a bot probability per session. "
              "Raw access logs are not parsed: sessions must already be summarised into features.")
@@ -182,13 +209,14 @@ def page_bot():
         if df is None:
             st.error("Demo data not found (data/raw/simple_features.csv).")
         else:
-            st.info("Using 500 random sessions from the held-out test split of the Zenodo dataset.")
+            st.info("Using 500 demo sessions from the Zenodo dataset.")
     c1, c2 = st.columns(2)
     model = c1.selectbox("Model", list(core.BOT_FILES), help="Random Forest was the best model in testing.")
     thr = c2.slider("Flag sessions with bot probability at least", 0.05, 0.95, 0.50, 0.05)
     if df is not None and st.button("Run detection", type="primary"):
         try:
-            p = core.predict_sessions(df, model)
+            with ui.loader("Scanning sessions", ["Validating columns", "Applying the trained preprocessor", f"Scoring with {model}", "Flagging likely bots"], seed=11):
+                p = core.predict_sessions(df, model)
         except ValueError as e:
             st.error(str(e))
             return
@@ -201,17 +229,20 @@ def page_bot():
     v = st.session_state.get("bot_view")
     if v:
         out, thr = v["out"], v["thr"]
+        ui.section("Detection results")
         m1, m2, m3 = st.columns(3)
-        m1.metric("Sessions analysed", f"{len(out):,}")
-        m2.metric("Flagged as bots", f"{int(out.flagged.sum()):,}  ({out.flagged.mean():.1%})")
-        m3.metric("Mean bot probability", f"{out.bot_probability.mean():.3f}")
-        fig, ax = plt.subplots(figsize=(9, 3.4))
-        ax.hist(out.bot_probability, bins=20, color="#4c78a8")
-        ax.axvline(thr, color="#e45756", ls="--", label=f"threshold {thr:.2f}")
+        ui.kpi_row([m1, m2, m3], [
+            ("Sessions analysed", f"{len(out):,}", "Rows scored"),
+            ("Flagged as bots", f"{int(out.flagged.sum()):,}", f"{out.flagged.mean():.1%} of sessions", out.flagged.mean()),
+            ("Mean bot probability", f"{out.bot_probability.mean():.3f}", "Across all sessions", out.bot_probability.mean())])
+        st.write("")
+        fig, ax = ui.new_fig(6, 2.8)
+        ax.hist(out.bot_probability, bins=20, color=ui.SILVER, edgecolor=ui.BG, alpha=.9)
+        ax.axvline(thr, color=ui.WHITE, ls="--", label=f"threshold {thr:.2f}")
         ax.set(xlabel="Bot probability", ylabel="Sessions", title="Bot-probability distribution")
         ax.legend()
-        chart_col, _ = st.columns([3, 1])
-        chart_col.pyplot(fig)
+        ui.style_axes(fig, ax)
+        st.pyplot(fig)
         plt.close(fig)
         if "actual_bot" in out:
             y, pr = out.actual_bot.astype(int), out.flagged.astype(int)
@@ -219,7 +250,7 @@ def page_bot():
                      f"precision {precision_score(y, pr, zero_division=0):.3f}, "
                      f"recall {recall_score(y, pr, zero_division=0):.3f}, "
                      f"F1 {f1_score(y, pr, zero_division=0):.3f}.")
-        st.subheader("Most bot-like sessions")
+        ui.section("Most bot-like sessions")
         st.dataframe(out.sort_values("bot_probability", ascending=False).head(100),
                      hide_index=True, width="stretch")
         st.download_button("Download all predictions (CSV)", out.to_csv(index=False).encode(),
@@ -233,10 +264,11 @@ def cached_radar(token, days, location):
 
 
 def page_dashboard():
-    st.header("Dashboard")
+    ui.hero("Risk Dashboard", "Combine your CAPTCHA strength with observed bot traffic into one risk reading.",
+            chip="Overview")
     uid = st.session_state.user_id
     audit, run = db.latest_audit(uid), db.latest_bot_run(uid)
-    st.subheader("Combined risk")
+    ui.section("Combined risk")
     st.caption("Risk = bot probability x (1 - strength / 100). A weak CAPTCHA facing heavy bot traffic scores "
                "high. Bands (Low < 0.10, Medium < 0.30, High) are heuristic cut-offs, not validated.")
     c1, c2 = st.columns(2)
@@ -250,39 +282,47 @@ def page_dashboard():
         st.info("Sliders start from placeholder values for whatever you have not run yet. "
                 "Run the CAPTCHA Auditor and the Bot Detector to use your own results.")
     risk, band = core.combined_risk(prob, strength)
-    r1, r2 = st.columns(2)
-    r1.metric(f"Combined risk ({band})", f"{risk:.3f}")
-    r2.progress(min(risk / 0.5, 1.0), text=f"{band} risk (scale 0 to 0.5)")
+    r1, r2 = st.columns([1, 2], gap="large")
+    with r1:
+        ui.html(f'<div class="cx-card" style="display:grid;place-items:center">{ui.risk_gauge(risk, band)}</div>')
+    with r2:
+        ui.kpi_row([r2], [("Combined risk", f"{risk:.3f}", f"{band} risk, scale 0 to 0.5", min(risk / 0.5, 1.0))])
+        st.write("")
+        q1, q2 = st.columns(2)
+        ui.kpi_row([q1, q2], [("CAPTCHA strength", f"{strength:.0f} / 100", "Higher is safer", strength / 100),
+                              ("Mean bot probability", f"{prob:.2f}", "Higher is riskier", prob)])
 
     left, right = st.columns(2)
     with left:
-        st.subheader("Strength by difficulty level")
+        ui.section("Strength by difficulty level")
         bench = core.benchmark()
         if bench is None:
             st.info("reports/strength_scores.csv not found.")
         else:
-            fig, ax = plt.subplots(figsize=(5.5, 3.4))
+            fig, ax = ui.new_fig(5.5, 3.4)
             err = [np.clip(bench.strength - bench.strength_ci_low, 0, None),
                    np.clip(bench.strength_ci_high - bench.strength, 0, None)]
-            ax.bar(bench.level, bench.strength, yerr=err, capsize=3, color="#4c78a8")
-            ax.axhline(strength, color="#e45756", ls="--", label=f"your strength ({strength:.0f})")
+            ax.bar(bench.level, bench.strength, yerr=err, capsize=3, color=ui.STEEL, ecolor="#d4d4d8")
+            ax.axhline(strength, color=ui.WHITE, ls="--", label=f"your strength ({strength:.0f})")
             ax.set(xlabel="Difficulty level", ylabel="Strength score", ylim=(0, 105), xticks=bench.level)
             ax.legend(fontsize=8)
+            ui.style_axes(fig, ax)
             st.pyplot(fig)
             plt.close(fig)
     with right:
-        st.subheader("Bot-probability distribution")
+        ui.section("Bot-probability distribution")
         if run:
-            fig, ax = plt.subplots(figsize=(5.5, 3.4))
-            ax.hist(run["probs"], bins=20, color="#e45756")
+            fig, ax = ui.new_fig(5.5, 3.4)
+            ax.hist(run["probs"], bins=20, color=ui.SILVER, edgecolor=ui.BG)
             ax.set(xlabel="Bot probability", ylabel="Sessions",
                    title=f"{run['n_sessions']:,} sessions, {run['model']}")
+            ui.style_axes(fig, ax)
             st.pyplot(fig)
             plt.close(fig)
         else:
             st.info("No bot-detector run yet.")
 
-    st.subheader("Cloudflare Radar: share of automated traffic")
+    ui.section("Cloudflare Radar: share of automated traffic")
     with st.expander("Load Radar trends", expanded=False):
         st.caption("Needs a free Cloudflare API token with Radar read access. Global trend context only: "
                    "it is not your site's traffic and is not used by the models.")
@@ -300,7 +340,7 @@ def page_dashboard():
                               y_label="% of HTTP requests")
                 st.caption(f"Source: Cloudflare Radar, likely automated vs likely human. {msg}")
 
-    st.subheader("History")
+    ui.section("History")
     h1, h2 = st.columns(2)
     h1.write("CAPTCHA audits")
     h1.dataframe(pd.DataFrame(db.audit_history(uid)), hide_index=True, width="stretch")
@@ -309,18 +349,15 @@ def page_dashboard():
 
 
 # ============================================================ recommendations
-ICON = {"high": st.error, "medium": st.warning, "info": st.info}
-
-
 def show_recs(recs):
-    for prio, title, text in recs:
-        ICON.get(prio, st.info)(f"**{title}.** {text}")
+    ui.recommendations(recs)
     st.caption("Rule-based advice. Thresholds come from this project's five difficulty levels, where several "
                "factors rise together, so the separate effect of each factor has not been isolated.")
 
 
 def page_recs():
-    st.header("Recommendations")
+    ui.hero("Recommendations", "Concrete, rule-based changes that would make your CAPTCHA harder to break.",
+            chip="Hardening")
     uid = st.session_state.user_id
     audit, run = db.latest_audit(uid), db.latest_bot_run(uid)
     if not audit:
@@ -342,9 +379,14 @@ def main():
         auth_screen()
         return
     with st.sidebar:
-        st.write(f"Signed in as **{st.session_state.username}**")
-        page = st.radio("Go to", ["CAPTCHA Auditor", "Bot Detector", "Dashboard", "Recommendations"])
-        if st.button("Log out"):
+        ui.html(f"""<div class="cx-brand"><div class="logo">{ui.SHIELD_SVG.replace('#e5e7eb', '#050505')}</div>
+        <div><b>CAPTCHA Auditor</b><small>BOT &amp; STRENGTH LAB</small></div></div>
+        <div class="cx-user"><div class="av">{st.session_state.username[:1].upper()}</div>
+        <div>{st.session_state.username}<br><small style="color:#8b8f98">Signed in</small></div></div>""")
+        page = st.radio("Go to", ["CAPTCHA Auditor", "Bot Detector", "Dashboard", "Recommendations"],
+                        label_visibility="collapsed")
+        st.write("")
+        if st.button("Log out", width="stretch"):
             st.session_state.clear()
             st.rerun()
         st.caption("Defensive use only.")
