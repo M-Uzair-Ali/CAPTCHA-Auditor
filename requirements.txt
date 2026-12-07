@@ -11,3 +11,5 @@ captcha
 joblib
 streamlit
 requests
+SQLAlchemy
+psycopg2-binary
