@@ -60,7 +60,8 @@ def candidates():
         "k-NN": (make_pipeline(StandardScaler(), KNeighborsClassifier(weights="distance")),
                  {"kneighborsclassifier__n_neighbors": [3, 5, 9]}),
         "Random Forest": (RandomForestClassifier(n_jobs=-1, random_state=C.SEED),
-                          {"n_estimators": [200, 400], "max_depth": [None, 30]}),
+                {"n_estimators": [100], "max_depth": [20],
+                    "min_samples_leaf": [5]}),
     }
 
 
@@ -97,8 +98,7 @@ def main(train_on="all", tune_n=6000):
         fitted[name] = model
         print(f"{name:14s} best params {gs.best_params_}  cv acc {gs.best_score_:.3f}  "
               f"train {train_t:.1f}s")
-        joblib.dump(model, C.MODEL_DIR / f"solver_{name.lower().replace(' ', '_').replace('-', '')}.joblib")
-
+        joblib.dump(model, C.MODEL_DIR / f"solver_{name.lower().replace(' ', '_').replace('-', '')}.joblib",compress=3)
         for sp in ("val", "test"):
             m = split == sp
             t0 = time.time(); pred = model.predict(X[m]); inf_t = time.time() - t0

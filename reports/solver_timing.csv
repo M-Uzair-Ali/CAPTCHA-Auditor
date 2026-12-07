@@ -1,4 +1,4 @@
 model,train_time_s,inference_ms_per_char,cv_acc,params
-SVM,187.7496862411499,8.27940488472963,0.6605,"{""svc__C"": 1, ""svc__gamma"": ""scale""}"
-k-NN,0.17572498321533203,0.2138676093174861,0.6473333333333334,"{""kneighborsclassifier__n_neighbors"": 9}"
-Random Forest,68.87709546089172,0.05464645532461313,0.6586666666666666,"{""max_depth"": null, ""n_estimators"": 400}"
+SVM,328.5785937309265,14.000710554611988,0.6605,"{""svc__C"": 1, ""svc__gamma"": ""scale""}"
+k-NN,0.2818441390991211,0.758369519160344,0.6473333333333334,"{""kneighborsclassifier__n_neighbors"": 9}"
+Random Forest,30.96358299255371,0.013333773001646385,0.646,"{""max_depth"": 20, ""min_samples_leaf"": 5, ""n_estimators"": 100}"

@@ -16,8 +16,8 @@
   },
   {
     "level": 4,
-    "best_solver": "Random Forest",
-    "strength": 89.33333333333333
+    "best_solver": "SVM",
+    "strength": 86.33333333333333
   },
   {
     "level": 5,
