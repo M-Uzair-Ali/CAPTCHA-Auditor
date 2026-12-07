@@ -100,8 +100,10 @@ def _get_engine():
                 dbapi_conn.execute("PRAGMA foreign_keys = ON")
         else:
             # Small pool: the free Supabase session pooler allows few connections.
+            # connect_timeout: fail with a clear error after 10 s instead of hanging forever.
             _engine = create_engine(url, pool_pre_ping=True, pool_size=2,
-                                    max_overflow=2, pool_recycle=300)
+                                    max_overflow=2, pool_recycle=300,
+                                    connect_args={"connect_timeout": 10})
     return _engine
 
 
